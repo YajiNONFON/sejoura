@@ -6,8 +6,8 @@ Erreurs communes : `400` entrée invalide (liste des champs en français) · `40
 
 ## Coque d'application (toutes pages privées)
 - Reçoit : hôtel (nom), date du jour (fuseau hôtel), nom complet et rôle de l'utilisateur, menu selon le rôle.
-- Actions : `Nouvelle réservation` (Directeur, Réception uniquement), Déconnexion.
-- Menu : Directeur et Réception → Tableau de bord, Planning, Chambres ; Ménage → Chambres uniquement. Aucun bouton ni route d'assistant IA.
+- Barre du haut : sélecteur d'hôtel, date, `Nouvelle réservation` (Directeur, Réception uniquement), nom de l'utilisateur, **avatar (initiales)** et **bouton de déconnexion** (`aria-label` « Se déconnecter »). Aucun bouton ni route d'assistant IA.
+- Menu : Directeur et Réception → Tableau de bord, Planning, Chambres, Analytique, Paramètres, Support ; Directeur seulement → Équipe ; Ménage → Chambres, Paramètres (compte), Support. Paramètres et Support sont sous un séparateur, comme sur les captures.
 
 ## Connexion `(auth)`
 - Reçoit : rien. Envoie : e-mail, mot de passe.
@@ -17,7 +17,7 @@ Erreurs communes : `400` entrée invalide (liste des champs en français) · `40
 
 ## Équipe (Directeur) : minimal, Q16
 - Reçoit : membres de son hôtel (nom, e-mail masqué en partie, rôle, statut).
-- Actions : ajouter un membre avec rôle, changer un rôle, retirer.
+- Actions : ajouter un membre avec rôle (le compte est créé avec un mot de passe provisoire affiché une seule fois au Directeur, jamais enregistré ni journalisé ; la personne le change dans Paramètres), changer un rôle, retirer.
 - Erreurs : `403` pour tout autre rôle ; `409` retirer ou rétrograder le dernier Directeur actif, ou agir sur soi-même.
 
 ## Chambres `(app)/chambres` (M2)
@@ -61,6 +61,20 @@ Chaque valeur provient d'un module, jamais d'une constante (CA-M6-1) ; aucune va
 - Envoie : service, montant, réservation (optionnelle, doit être `ARRIVEE`), date/heure (défaut : maintenant).
 - Actions : enregistrer ; Directeur : annuler une vente (confirmation, crée l'écriture inverse).
 - Erreurs : `400` montant ≤ 0 ; `409` réservation non en cours ; `409` vente déjà annulée ; `403` annulation par la Réception.
+
+## Analytique `(app)/analytique` (M6) : Directeur et Réception
+- Reçoit (période Semaine / Mois) : taux d'occupation, réservations créées, arrivées effectives, recettes annexes totales (4 indicateurs) ; séries des réservations par jour (mêmes que le tableau de bord) ; occupation par type de chambre ; recettes annexes par service.
+- Mêmes règles et mêmes sources que le tableau de bord (CA-M6-1, CA-M6-2). Erreurs : `403` Ménage, `400` période inconnue.
+
+## Paramètres `(app)/parametres` (M1)
+- **Compte** (tous les rôles) : nom complet modifiable, e-mail et rôle en lecture seule, changement de mot de passe, « Se déconnecter partout ». Chacun ne modifie que son propre compte.
+- **Hôtel** (Directeur seulement) : nom, fuseau horaire et devise en lecture seule en V1 (seul le nom est modifiable, audité) ; lien vers les chambres et tarifs.
+- **Préférences** : langue (français), format `jj/MM/aa`, semaine du lundi, affichés en lecture seule en V1.
+- Erreurs : `403` section Hôtel pour un autre rôle ; `400` nom vide ou trop long.
+
+## Support `(app)/support` (M8)
+- Page statique : questions fréquentes avec recherche, coordonnées du support (à fournir : e-mail, WhatsApp, horaires). Accessible à tous les rôles d'hôtel ; aucune donnée privée.
+- Le bouton « Envoyer une demande » ouvre le client e-mail ou WhatsApp du support (aucune table ni envoi côté serveur en V1).
 
 ## Journal de l'hôtel (Directeur) : sous « Équipe », M1
 - Reçoit : lignes d'audit **de son hôtel**, paginées : date, utilisateur, rôle, action, objet, résultat. Les interventions de l'administration y figurent comme « Administration Séjoura » (motif visible).

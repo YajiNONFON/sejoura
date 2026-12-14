@@ -1,0 +1,171 @@
+// Séjoura · M1 : identité, accès et journal d'audit.
+// Les migrations sont écrites à la main en SQL (contraintes, droits, triggers).
+// Utiliser uniquement `prisma migrate deploy`, jamais `prisma migrate dev`.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  DIRECTOR
+  RECEPTION
+  HOUSEKEEPING
+
+  @@map("role")
+}
+
+enum MembershipStatus {
+  ACTIVE
+  REVOKED
+
+  @@map("membership_status")
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+
+  @@map("account_status")
+}
+
+enum OrganizationStatus {
+  ACTIVE
+  SUSPENDED
+
+  @@map("organization_status")
+}
+
+enum ActorKind {
+  MEMBER
+  PLATFORM_ADMIN
+  SYSTEM
+  ANONYMOUS
+
+  @@map("actor_kind")
+}
+
+enum AuditOutcome {
+  SUCCESS
+  DENIED
+  FAILED
+
+  @@map("audit_outcome")
+}
+
+enum AuditCategory {
+  AUTH
+  SECURITY
+  ADMIN
+  MEMBER
+  ROOM
+  RESERVATION
+  STAY
+  PAYMENT
+  REVENUE
+  EVENT
+
+  @@map("audit_category")
+}
+
+model Organization {
+  id              String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name            String
+  slug            String             @unique
+  timezone        String             @default("Africa/Porto-Novo")
+  status          OrganizationStatus @default(ACTIVE)
+  suspendedAt     DateTime?          @map("suspended_at") @db.Timestamptz(6)
+  suspendedReason String?            @map("suspended_reason")
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  memberships     Membership[]
+
+  @@map("organization")
+}
+
+model UserAccount {
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String         @unique @map("user_id") @db.Uuid
+  email           String
+  fullName        String         @map("full_name")
+  status          AccountStatus  @default(ACTIVE)
+  suspendedAt     DateTime?      @map("suspended_at") @db.Timestamptz(6)
+  suspendedReason String?        @map("suspended_reason")
+  lastLoginAt     DateTime?      @map("last_login_at") @db.Timestamptz(6)
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  memberships     Membership[]
+  platformAdmin   PlatformAdmin?
+
+  @@map("user_account")
+}
+
+model PlatformAdmin {
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String        @unique @map("user_id") @db.Uuid
+  status    AccountStatus @default(ACTIVE)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  account   UserAccount   @relation(fields: [userId], references: [userId])
+
+  @@map("platform_admin")
+}
+
+model Membership {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  userId         String           @map("user_id") @db.Uuid
+  role           Role
+  status         MembershipStatus @default(ACTIVE)
+  revokedAt      DateTime?        @map("revoked_at") @db.Timestamptz(6)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization   Organization     @relation(fields: [organizationId], references: [id])
+  account        UserAccount      @relation(fields: [userId], references: [userId])
+
+  @@unique([organizationId, userId])
+  @@index([userId, status])
+  @@map("membership")
+}
+
+// Journal append-only et chaîné : l'écriture passe uniquement par la fonction SQL audit_append.
+model AuditLog {
+  id                   String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  seq                  BigInt
+  organizationId       String?       @map("organization_id") @db.Uuid
+  actorKind            ActorKind     @map("actor_kind")
+  actorUserId          String?       @map("actor_user_id") @db.Uuid
+  actorRole            String?       @map("actor_role")
+  category             AuditCategory
+  action               String
+  outcome              AuditOutcome
+  entityType           String?       @map("entity_type")
+  entityId             String?       @map("entity_id") @db.Uuid
+  reason               String?
+  targetOrganizationId String?       @map("target_organization_id") @db.Uuid
+  ipHash               String?       @map("ip_hash")
+  userAgent            String?       @map("user_agent")
+  metadata             Json          @default("{}")
+  prevHash             String        @map("prev_hash")
+  hash                 String
+  createdAt            DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([actorUserId, createdAt(sort: Desc)])
+  @@index([category, action, createdAt(sort: Desc)])
+  @@index([outcome, createdAt(sort: Desc)])
+  @@map("audit_log")
+}
+
+model RateLimitCounter {
+  key         String
+  windowStart DateTime @map("window_start") @db.Timestamptz(6)
+  count       Int      @default(0)
+
+  @@id([key, windowStart])
+  @@map("rate_limit_counter")
+}
