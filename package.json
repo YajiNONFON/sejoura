@@ -1,0 +1,54 @@
+{
+  "name": "sejoura",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "dotenv": "^16.6.1",
+    "next": "^15.5.29",
+    "pg": "^8.23.1",
+    "prisma": "^7.10.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "dependency-cruiser": "^16.10.4",
+    "eslint": "^9.39.5",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^3.2.7"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "postinstall": "prisma generate",
+    "typecheck": "tsc --noEmit -p .",
+    "lint": "eslint .",
+    "arch": "depcruise src --config .dependency-cruiser.cjs",
+    "arch:selftest": "tsx scripts/arch-selftest.ts",
+    "scan:secrets": "tsx scripts/scan-secrets.ts",
+    "db:migrate": "tsx --env-file=.env scripts/db-apply.ts",
+    "db:grants": "tsx --env-file=.env scripts/db-grants.ts",
+    "db:seed": "tsx --env-file=.env scripts/seed.ts",
+    "admin:create": "tsx --env-file=.env scripts/admin-create.ts",
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "vitest run --config vitest.unit.config.ts",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:supabase": "vitest run --config vitest.supabase.config.ts",
+    "check": "npm run typecheck && npm run lint && npm run arch && npm run arch:selftest && npm run scan:secrets && npm run test",
+    "db:migrate:prisma": "tsx --env-file=.env scripts/db-init.ts && prisma migrate deploy"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

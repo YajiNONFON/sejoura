@@ -15,6 +15,8 @@ Monolithe modulaire Next.js (socle §2). Flux unique : `page / action / route �
 
 Un module n'écrit que dans ses tables. Quand `stays` doit changer l'état d'une réservation ou d'une chambre, il appelle la fonction publique du module propriétaire (`reservations`, `rooms`) en lui passant la **transaction** ouverte par le service (`shared/db`), pour que l'ensemble réussisse ou échoue d'un bloc.
 
+Écrans ajoutés après l'aperçu visuel : **Analytique** → module `dashboard` (M6) ; **Paramètres** → module `auth` (M1, comptes et nom de l'hôtel) ; **Support** → page statique de la finition (M8), sans module ni table.
+
 ## Couches utilisées par module
 | Module | domain | controllers | services | repositories | dto | types | Couche absente, justification |
 |---|---|---|---|---|---|---|---|
@@ -102,4 +104,4 @@ Piège évité : `rooms` ne regarde jamais les réservations (sinon cycle `rooms
 ## Changement de découpage signalé (à valider)
 - Nouveau module `admin` en **M7** ; la **Finition devient M8** (la fiche l'appelait M7).
 - `auth` s'élargit : comptes, rôle global, statuts, journal chaîné et événements de sécurité (tout ce qui concerne l'identité et la traçabilité reste dans un seul module propriétaire des tables).
-- Détail en `docs/adr/0001-administrateur-plateforme.md`.
+- Détail en `docs/adr/0001-platform-administrator.md`.

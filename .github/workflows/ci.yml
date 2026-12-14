@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sejoura_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DB_ADMIN_URL: postgresql://postgres:postgres@127.0.0.1:5432/sejoura_test
+      DIRECT_URL: postgresql://postgres:postgres@127.0.0.1:5432/sejoura_test?schema=sejoura
+      SEJOURA_APP_DB_PASSWORD: ci_app_password_123
+      AUDIT_IP_SECRET: ci-only-secret-0123456789abcdef0123456789
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: Architecture rules (CA-M1-1)
+        run: npm run arch && npm run arch:selftest
+      - name: Secret scan (SEC-10)
+        run: npm run scan:secrets
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Dependency audit (SEC-10)
+        run: npm audit --audit-level=high
+      - run: npm run test:unit
+      - name: Real Prisma migration smoke test
+        run: npx tsx scripts/db-init.ts && npx prisma migrate deploy && npx tsx scripts/db-grants.ts
+      - run: npm run test:integration
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"

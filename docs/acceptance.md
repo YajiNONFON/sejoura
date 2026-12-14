@@ -69,6 +69,10 @@ Chaque test appelle directement le serveur (action ou route), pas seulement l'in
 | CA-M3-4 | `total` = nuits × tarif de la chambre, calculé serveur | `reservations/unit/price.rules.test.ts › CA-M3-4 total` |
 | CA-M4-4 | `paid` toujours égal à la somme des paiements | `stays/integration/payments.test.ts › CA-M4-4 cohérence paid` |
 | CA-M5-4 | vente liée à une réservation non en cours refusée | `revenue/integration/revenue.service.test.ts › CA-M5-4 réservation non ARRIVEE 409` |
+| CA-M1-10 | un utilisateur modifie son propre nom ; seul le Directeur modifie le nom de l'hôtel (audité) | `auth/integration/settings.test.ts › CA-M1-10 compte personnel`, `… nom d'hôtel directeur seulement`, `… autre rôle 403` |
+| CA-M6-3 | Analytique : mêmes valeurs que le tableau de bord ; Ménage 403 | `dashboard/integration/analytics.test.ts › CA-M6-3 cohérence avec le tableau de bord`, `… ménage 403` |
+| CA-M8-3 | la page Support est accessible à tous les rôles d'hôtel et ne contient aucune donnée privée | `e2e/support.spec.ts › CA-M8-3 accès par rôle` |
+| CA-UI-3 | la barre du haut affiche avatar et déconnexion ; la déconnexion ferme la session côté serveur | `e2e/topbar.spec.ts › CA-UI-3 déconnexion` |
 | CA-UI-1 | chaque écran : 360 px et desktop, 4 états, contraste | `e2e/screens.spec.ts › CA-UI-1 <écran> mobile`, `… desktop` ; captures jointes à la PR |
 | CA-UI-2 | fidélité visuelle aux captures (couleurs, police, structure) | revue visuelle par Eya sur captures comparées dans la PR (non automatisable à 100 %) |
 | CA-AI-0 | aucune fonctionnalité d'IA | `ci/no-ai.check.ts › aucune dépendance, route, clé ni libellé d'assistant IA` |
@@ -106,3 +110,19 @@ Les contrôles SEC-01 à SEC-10 du socle restent valables. S'y ajoutent les cont
 | Unitaire | `admin/unit/overview.rules.test.ts › agrégation des séries et pourcentages` ; `admin/unit/reason.dto.test.ts › motif ≥ 10 caractères, champs inconnus refusés` ; `auth/unit/audit.sanitize.test.ts › liste blanche et masquage` ; `auth/unit/audit.hash.test.ts › chaîne de hachage déterministe` |
 | Intégration | `admin/integration/organizations.test.ts › création avec premier Directeur, renommage, suspension, réactivation` ; `admin/integration/accounts.test.ts › liste et filtres, suspension, réactivation` ; `admin/integration/overview.reference.test.ts › statistiques égales au jeu de référence` ; `admin/integration/security.view.test.ts › événements de sécurité du jeu de référence` |
 | e2e | `e2e/admin.spec.ts › parcours administrateur mobile et desktop : journal filtré, suspension d'un établissement, accès refusé du Directeur suspendu` |
+
+## État M1 (résultats réels)
+Commande : `npm run check` sur un clone neuf. Environnement de l'assistant : Node 22, PostgreSQL 16 local, sans Supabase ni Docker. 100 tests unitaires et 64 tests d'intégration réussis.
+
+| Critère | État | Test réel |
+|---|---|---|
+| CA-M1-1 CI rouge sur import interdit | réussi en local ; la CI GitHub l'exécute | `scripts/arch-selftest.ts` (crée un import interdit, vérifie l'échec, le retire) |
+| CA-M1-2 matrice rôle × action | réussi | `permissions.rules.test.ts` (59 cas, matrice écrite à la main) ; `permissions.matrix.test.ts` (service réel, refus journalisés) |
+| CA-M1-3 déconnexion, expiration, rôle retiré | rôle retiré, suspension : réussi ; déconnexion et expiration Supabase réelles : **non vérifié** | `session.test.ts` ; `tests/supabase/supabase.test.ts` |
+| CA-M1-4 pas d'auto-attribution | réussi | `members.test.ts › CA-M1-4` |
+| CA-M1-5 dernier Directeur (y compris en parallèle) | réussi | `roles.rules.test.ts` ; `members.test.ts › CA-M1-5` |
+| CA-M1-6 connexion, échec, déconnexion journalisés | réussi | `audit.auth.test.ts` |
+| CA-M1-7 acte et trace atomiques | réussi | `audit.transaction.test.ts` |
+| CA-M1-8 suspensions | réussi | `platform.test.ts › CA-M1-8` |
+| CA-M1-9 journal de l'hôtel | réussi | `audit.read.test.ts` |
+| CA-M1-10 paramètres | réussi (service) ; écran : à vérifier à la main | `settings.test.ts` |
