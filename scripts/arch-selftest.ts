@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { rmSync, writeFileSync } from "node:fs";
 
 const violation = "src/modules/auth/domain/__arch_violation.ts";
-const run = () => spawnSync("npx", ["depcruise", "src", "--config", ".dependency-cruiser.cjs"], { encoding: "utf8", shell: true });
+const run = () => spawnSync("npx depcruise src --config .dependency-cruiser.cjs", { encoding: "utf8", shell: true });
 
 const clean = run();
 if (clean.status !== 0) {
