@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { currentSessionOrRedirect } from "@/modules/auth";
 import { Shell } from "@/shared/ui/Shell";
 
@@ -6,6 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const session = await currentSessionOrRedirect();
   if (session.kind !== "MEMBER") return null;
+  if (session.role === "HOUSEKEEPING") redirect("/chambres");
   return (
     <Shell session={session} active="home">
       <div className="pad">
@@ -13,7 +15,7 @@ export default async function HomePage() {
         <div className="card">
           <h2 className="h">Tableau de bord</h2>
           <p className="mu" style={{ margin: 0 }}>
-            Les écrans Planning, Chambres et Tableau de bord arrivent avec les modules suivants. Dans cette version (M1), vous pouvez gérer votre équipe, votre compte et consulter le journal.
+            Les écrans Planning et Tableau de bord arrivent avec les modules suivants. Dans cette version (M2), vous pouvez gérer les chambres, votre équipe, votre compte et consulter le journal.
           </p>
         </div>
       </div>

@@ -45,4 +45,8 @@ export type AuditAction =
   | "admin.account.suspend"
   | "admin.account.reactivate"
   | "admin.audit.verify"
-  | "platform_admin.create";
+  | "platform_admin.create"
+  | "room.create"
+  | "room.update"
+  | "room.rate_change"
+  | "room.state_change";

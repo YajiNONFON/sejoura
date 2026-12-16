@@ -126,3 +126,15 @@ Commande : `npm run check` sur un clone neuf. Environnement de l'assistant : Nod
 | CA-M1-8 suspensions | réussi | `platform.test.ts › CA-M1-8` |
 | CA-M1-9 journal de l'hôtel | réussi | `audit.read.test.ts` |
 | CA-M1-10 paramètres | réussi (service) ; écran : à vérifier à la main | `settings.test.ts` |
+
+## État M2 (résultats réels)
+Commande : `npm run check`. Environnement de l'assistant : Node 22, PostgreSQL 16 local. 215 tests unitaires et 85 tests d'intégration réussis (21 propres au module rooms).
+
+| Critère | État | Test réel |
+|---|---|---|
+| CA-M2-1 maintenance retire des disponibilités | réussi | `rooms.service.test.ts › CA-M2-1` (liste des chambres réservables, entrée et sortie journalisées) |
+| CA-M2-2 réserver une chambre en maintenance : 409 | règle côté chambres réussie ; test de bout en bout avec la réservation prévu en M3 | `rooms.service.test.ts › CA-M2-2` (`assertRoomBookable`) |
+| CA-M2-3 tarif : Réception 403 | réussi | `rooms.service.test.ts › CA-M2-3` (403, tarif inchangé, refus journalisé, ancien et nouveau tarif dans l'audit) |
+| CA-M2-4 transitions valides et refusées | réussi | `transitions.rules.test.ts` (toutes les paires, par origine et par rôle) ; `rooms.service.test.ts › transitions d'état` (dont deux changements simultanés : un seul aboutit) |
+| CA-M2-5 le Ménage ne reçoit aucun tarif | réussi | `rooms.service.test.ts › CA-M2-5` |
+| SEC-01 à SEC-05, SEC-A11 | réussis | `rooms.service.test.ts › SEC-03 / SEC-05 / SEC-01`, `› SEC-A11`, `dto.test.ts`, `permissions.matrix.test.ts` |

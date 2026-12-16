@@ -24,7 +24,7 @@ Erreurs communes : `400` entrée invalide (liste des champs en français) · `40
 - Reçoit : liste groupée par étage, filtrable par type et état. Par chambre : `id`, `number`, `type`, `floor`, `state`. **`rate` uniquement pour Directeur et Réception.**
 - Actions : changer l'état (selon permissions et transitions) ; Directeur : créer / modifier une chambre, modifier un tarif.
 - Erreurs : `403` (Réception qui modifie un tarif), `409` transition invalide, `409` numéro déjà utilisé, `400` tarif ≤ 0.
-- Mobile : cartes ; le Ménage voit un bouton « Marquer propre » sur les chambres `A_NETTOYER`.
+- Présentation : une tuile par chambre, regroupées par étage, bord gauche coloré selon l'état (légende : Libre, Occupée, À nettoyer, Maintenance) ; filtres type, état, étage ; adaptée à 360 px. Le Ménage voit « Marquer propre » sur une chambre à nettoyer et « Marquer à nettoyer » sur une chambre libre ; le Directeur voit en plus « Mettre en maintenance » / « Remettre en service » et « Modifier » (numéro, type, étage, tarif). États : chargement, vide, erreur.
 
 ## Planning `(app)/planning` (M3)
 - Reçoit : plage de 16 jours (défaut : aujourd'hui + 15), chambres groupées par type, réservations de la plage avec `guestName`, `source`, `status`, statut de paiement (Payé / Partiel / Impayé), `arrival`, `departure`, indicateur « chambre indisponible » si la chambre est en maintenance. Compteurs : occupées, arrivées/départs du jour, réservées. **Téléphone et montants uniquement dans le détail, pour Directeur et Réception.**

@@ -20,6 +20,10 @@ export const METADATA_ALLOWLIST: Record<AuditAction, readonly string[]> = {
   "admin.account.reactivate": [],
   "admin.audit.verify": ["firstBadSeq", "scope"],
   "platform_admin.create": [],
+  "room.create": ["number", "type", "floor"],
+  "room.update": ["number", "type", "floor"],
+  "room.rate_change": ["number", "from", "to"],
+  "room.state_change": ["number", "from", "to", "origin"],
 };
 
 const FORBIDDEN_KEY = /pass(word)?|token|secret|key|cookie|authorization|credential|jwt|phone|telephone|email|mail/i;

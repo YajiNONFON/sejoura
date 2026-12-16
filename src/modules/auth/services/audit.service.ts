@@ -13,6 +13,7 @@ const CATEGORY: Record<string, AuditEntry["category"]> = {
   organization: "ADMIN",
   admin: "ADMIN",
   platform_admin: "ADMIN",
+  room: "ROOM",
 };
 
 export interface AuditInput {

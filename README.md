@@ -4,7 +4,7 @@ Hotel management platform: reservations, rooms, stays (check-in, check-out, paym
 
 This is a demo project: all data is fictional and payments are simulated.
 
-Status: **M1 delivered** (authentication, accounts, roles, audit log, settings). Next modules: rooms, reservations, stays, revenue, dashboard, platform administration, polish. See [`docs/PROGRESS.md`](docs/PROGRESS.md).
+Status: **M2 delivered** (M1: authentication, accounts, roles, audit log, settings; M2: rooms with types, rates and states). Next modules: reservations, stays, revenue, dashboard, platform administration, polish. See [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## Stack
 

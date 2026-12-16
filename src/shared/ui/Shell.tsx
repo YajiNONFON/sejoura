@@ -20,7 +20,7 @@ interface Item { key: Key; label: string; href: string; live: boolean }
 function itemsFor(role: string): { main: Item[]; bottom: Item[] } {
   const home: Item = { key: "home", label: "Tableau de bord", href: "/", live: false };
   const planning: Item = { key: "planning", label: "Planning", href: "/planning", live: false };
-  const rooms: Item = { key: "rooms", label: "Chambres", href: "/chambres", live: false };
+  const rooms: Item = { key: "rooms", label: "Chambres", href: "/chambres", live: true };
   const analytics: Item = { key: "analytics", label: "Analytique", href: "/analytique", live: false };
   const team: Item = { key: "team", label: "Équipe", href: "/equipe", live: true };
   const bottom: Item[] = [
@@ -57,24 +57,36 @@ function NavItem({ item, active }: { item: Item; active: Key }) {
 export function Shell({ session, active, children }: { session: Extract<Session, { kind: "MEMBER" }>; active: Key; children: ReactNode }) {
   const { main, bottom } = itemsFor(session.role);
   const canCreateReservation = session.role !== "HOUSEKEEPING";
+  const links = (
+    <>
+      {main.map((i) => <NavItem key={i.key} item={i} active={active} />)}
+      <div className="nsep" />
+      {bottom.map((i) => <NavItem key={i.key} item={i} active={active} />)}
+    </>
+  );
   return (
     <div className="frame">
       <div className="app">
         <nav className="sb" aria-label="Navigation principale">
           <div className="logo"><span className="lg">S</span>Séjoura</div>
-          {main.map((i) => <NavItem key={i.key} item={i} active={active} />)}
-          <div className="nsep" />
-          {bottom.map((i) => <NavItem key={i.key} item={i} active={active} />)}
+          {links}
         </nav>
         <div className="main">
           <header className="top">
-            <span className="pill">{session.organizationName}</span>
+            <details className="mnav">
+              <summary aria-label="Ouvrir le menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+              </summary>
+              <nav className="mnav-panel" aria-label="Navigation principale">{links}</nav>
+            </details>
+            <span className="mlogo" aria-hidden="true"><span className="lg">S</span></span>
+            <span className="pill hotel">{session.organizationName}</span>
             <span className="sp" />
-            <span>{formatDate(getClock().now())}</span>
+            <span className="date">{formatDate(getClock().now())}</span>
             {canCreateReservation && (
-              <button className="btn" type="button" disabled title="Disponible avec le module Réservations">+ Nouvelle réservation</button>
+              <button className="btn newres" type="button" disabled title="Disponible avec le module Réservations">+ Nouvelle réservation</button>
             )}
-            <span className="user">{session.fullName}</span>
+            <span className="hname">{session.fullName}</span>
             <span className="av" role="img" aria-label={`Avatar de ${session.fullName}`}>{initials(session.fullName)}</span>
             <form action={logoutAction}>
               <button className="lo" type="submit" aria-label="Se déconnecter">

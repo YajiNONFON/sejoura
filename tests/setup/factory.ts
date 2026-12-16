@@ -65,3 +65,14 @@ export async function auditRows(where = "TRUE", params: unknown[] = []) {
 }
 
 export type AnySession = Session;
+
+export async function makeRoom(orgId: string, over: Partial<{ number: string; type: "STANDARD" | "CONFORT" | "SUITE"; floor: number; rate: number; state: "LIBRE" | "OCCUPEE" | "A_NETTOYER" | "MAINTENANCE" }> = {}) {
+  const number = over.number ?? `R${randomUUID().slice(0, 6)}`;
+  const r = await admin((c) =>
+    c.query<{ id: string }>(
+      "INSERT INTO room (organization_id, number, type, floor, rate, state) VALUES ($1,$2,$3::room_type,$4,$5,$6::room_state) RETURNING id",
+      [orgId, number, over.type ?? "STANDARD", over.floor ?? 1, over.rate ?? 25000, over.state ?? "LIBRE"],
+    ),
+  );
+  return { id: r.rows[0]!.id, number };
+}
