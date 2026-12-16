@@ -31,6 +31,7 @@ REVOKE ALL ON ALL FUNCTIONS IN SCHEMA sejoura FROM PUBLIC;
 
 GRANT USAGE ON SCHEMA sejoura TO sejoura_app;
 GRANT SELECT, INSERT, UPDATE ON sejoura.organization, sejoura.user_account, sejoura.membership TO sejoura_app;
+GRANT SELECT, INSERT, UPDATE ON sejoura.room TO sejoura_app; -- jamais de DELETE : une chambre ne se supprime pas
 GRANT SELECT ON sejoura.platform_admin TO sejoura_app;
 GRANT SELECT ON sejoura.audit_log TO sejoura_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON sejoura.rate_limit_counter TO sejoura_app;

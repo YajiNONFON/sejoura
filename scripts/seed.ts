@@ -66,6 +66,29 @@ async function main() {
         );
       }
     }
+    // Chambres : « Résidence Les Alizés » = 24 chambres sur 3 étages (8 par étage), un second petit hôtel pour l'isolation.
+    const RATES = { STANDARD: 25000, CONFORT: 35000, SUITE: 60000 } as const;
+    const ROOM_SPECS: Array<[string, "STANDARD" | "CONFORT" | "SUITE", number, "LIBRE" | "OCCUPEE" | "A_NETTOYER" | "MAINTENANCE"]> = [];
+    for (let floor = 1; floor <= 3; floor++) {
+      for (let n = 1; n <= 8; n++) {
+        const type = floor === 1 ? "STANDARD" : floor === 2 ? "CONFORT" : n <= 6 ? "CONFORT" : "SUITE";
+        const state = n <= 3 && floor !== 3 ? "OCCUPEE" : floor === 2 && n === 5 ? "A_NETTOYER" : floor === 3 && n === 4 ? "A_NETTOYER" : floor === 1 && n === 8 ? "MAINTENANCE" : "LIBRE";
+        ROOM_SPECS.push([`${floor}0${n}`, type, floor, state]);
+      }
+    }
+    for (const [number, type, floor, state] of ROOM_SPECS) {
+      await db.query(
+        "INSERT INTO room (organization_id, number, type, floor, rate, state) VALUES ($1,$2,$3::room_type,$4,$5,$6::room_state) ON CONFLICT (organization_id, number) DO NOTHING",
+        [orgIds.get("alizes")!, number, type, floor, RATES[type], state],
+      );
+    }
+    for (const [number, type] of [["1", "STANDARD"], ["2", "STANDARD"], ["3", "CONFORT"], ["4", "SUITE"], ["5", "SUITE"], ["6", "STANDARD"]] as const) {
+      await db.query(
+        "INSERT INTO room (organization_id, number, type, floor, rate) VALUES ($1,$2,$3::room_type,1,$4) ON CONFLICT (organization_id, number) DO NOTHING",
+        [orgIds.get("ocean")!, number, type, RATES[type]],
+      );
+    }
+
     // Événements d'exemple pour montrer le journal (connexions réussies, échecs, accès refusé).
     const org = orgIds.get("alizes")!;
     const dir = ids.get("dir")!;

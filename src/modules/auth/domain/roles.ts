@@ -20,3 +20,8 @@ export function wouldLeaveNoDirector(params: {
   if (!params.targetIsActiveDirector || params.targetStaysDirector) return false;
   return params.activeDirectors - 1 < 1;
 }
+
+/** Rôle d'hôtel à partir du rôle de session ; l'administrateur de plateforme n'est jamais un rôle d'hôtel. */
+export function parseRole(role: string): Role | undefined {
+  return isRole(role) ? role : undefined;
+}

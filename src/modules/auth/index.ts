@@ -17,3 +17,10 @@ export { teamPageController, addMemberController, changeRoleController, revokeMe
 export { settingsPageController, updateNameController, renameOrganizationController } from "./controllers/settings.controller";
 export type { ActionResult } from "./controllers/result";
 export { DENY_MESSAGES, type DenyReason } from "./domain/access";
+
+// Aides pour les contrôleurs des autres modules (contexte de session, contrôle d'origine, garde de page).
+export { mutationContext, readContext, pageGuard } from "./controllers/context";
+export { toResult } from "./controllers/result";
+
+export { parseRole } from "./domain/roles";
+export { ACTION_LABELS, CATEGORY_LABELS, PERMISSION_LABELS, actionLabel, describeAudit } from "./domain/audit-labels";

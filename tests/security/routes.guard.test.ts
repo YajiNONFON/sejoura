@@ -17,7 +17,7 @@ describe("SEC-01 chaque page privée appelle un garde de session côté serveur 
   for (const page of pages) {
     it(`${page} appelle un contrôleur gardé`, () => {
       const src = readFileSync(page, "utf8");
-      expect(/currentSessionOrRedirect|teamPageController|settingsPageController/.test(src)).toBe(true);
+      expect(/currentSessionOrRedirect|teamPageController|settingsPageController|roomsPageController/.test(src)).toBe(true);
     });
   }
   it("le layout de l'espace hôtel exige une session", () => {
@@ -26,7 +26,7 @@ describe("SEC-01 chaque page privée appelle un garde de session côté serveur 
 });
 
 describe("SEC-07 chaque contrôleur de mutation passe par le contrôle d'origine", () => {
-  const files = walk("src/modules/auth/controllers").filter((f) => /\.controller\.ts$/.test(f));
+  const files = [...walk("src/modules/auth/controllers"), ...walk("src/modules/rooms/controllers")].filter((f) => /\.controller\.ts$/.test(f));
   for (const f of files) {
     it(`${f} utilise mutationContext ou assertSameOrigin`, () => {
       const src = readFileSync(f, "utf8");

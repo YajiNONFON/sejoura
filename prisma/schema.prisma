@@ -40,6 +40,23 @@ enum OrganizationStatus {
   @@map("organization_status")
 }
 
+enum RoomType {
+  STANDARD
+  CONFORT
+  SUITE
+
+  @@map("room_type")
+}
+
+enum RoomState {
+  LIBRE
+  OCCUPEE
+  A_NETTOYER
+  MAINTENANCE
+
+  @@map("room_state")
+}
+
 enum ActorKind {
   MEMBER
   PLATFORM_ADMIN
@@ -83,6 +100,7 @@ model Organization {
   createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   memberships     Membership[]
+  rooms           Room[]
 
   @@map("organization")
 }
@@ -168,4 +186,22 @@ model RateLimitCounter {
 
   @@id([key, windowStart])
   @@map("rate_limit_counter")
+}
+
+model Room {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  number         String
+  type           RoomType
+  floor          Int
+  rate           Int
+  state          RoomState    @default(LIBRE)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  @@unique([organizationId, number])
+  @@index([organizationId, floor, number])
+  @@index([organizationId, state])
+  @@map("room")
 }

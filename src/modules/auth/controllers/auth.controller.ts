@@ -13,10 +13,10 @@ export async function loginController(formData: FormData): Promise<ActionResult>
     assertSameOrigin(h);
     // Champs lus un par un : Next.js ajoute des champs techniques ($ACTION_…) au formulaire, qui ne doivent pas atteindre la validation stricte.
     const session = await login({ email: formData.get("email") ?? "", password: formData.get("password") ?? "" }, requestMetaFromHeaders(h));
-    return session.kind;
+    return session.kind === "PLATFORM_ADMIN" ? "/admin" : session.role === "HOUSEKEEPING" ? "/chambres" : "/";
   });
   if (!result.ok) return result;
-  redirect(result.data === "PLATFORM_ADMIN" ? "/admin" : "/");
+  redirect(result.data);
 }
 
 export async function logoutController(): Promise<void> {

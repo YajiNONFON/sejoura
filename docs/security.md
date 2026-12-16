@@ -24,7 +24,7 @@ Légende : **réussi** = test exécuté par l'assistant de développement sur Po
 | SEC-A8 | Pas de suspension de soi-même ni du dernier administrateur (y compris en parallèle) | auth | réussi | `platform.test.ts › SEC-A8` |
 | SEC-A9 | Aucune création d'administrateur par le web | auth | réussi côté base (droits) ; l'application n'expose aucune route de création | `platform.test.ts › SEC-A9` |
 | SEC-A10 | Pas de cumul administrateur / membre d'hôtel | auth | réussi | `platform.test.ts › SEC-A10` |
-| SEC-A11 | Fonctions de plateforme des autres modules | rooms, reservations, stays, revenue | à venir (M2 à M5) | — |
+| SEC-A11 | Fonctions de plateforme des autres modules | rooms | réussi pour rooms (jeton de plateforme exigé, aucun champ de chambre exposé) ; reservations, stays, revenue : à venir (M3 à M5) | `rooms.service.test.ts › SEC-A11` |
 | SEC-A12 | Administrateur suspendu : accès coupé | auth | réussi | `platform.test.ts › SEC-A12` |
 
 ## Limites connues
@@ -32,3 +32,12 @@ Légende : **réussi** = test exécuté par l'assistant de développement sur Po
 - Authentification à deux facteurs de l'administrateur : recommandée, hors V1.
 - Une chaîne de hachage détecte une altération du journal, elle ne l'empêche pas pour un administrateur de base de données.
 - Le rôle d'un membre ayant plusieurs établissements n'est pas géré en V1 (le plus ancien est utilisé).
+
+## Chambres (M2)
+| ID | Contrôle | État | Test |
+|---|---|---|---|
+| SEC-01 | Page Chambres sans session : redirection vers la connexion | contrôle statique réussi ; navigateur réel non vérifié | `routes.guard.test.ts` |
+| SEC-02 | Tarif, création, modification, maintenance : rôles non autorisés refusés (403, refus journalisé) | réussi | `rooms.service.test.ts` |
+| SEC-03 | Chambre d'un autre hôtel : 404, base inchangée | réussi | `rooms.service.test.ts › SEC-03` |
+| SEC-05 | Champs inconnus ou injectés (organizationId, state, rate) : 400 | réussi | `dto.test.ts`, `rooms.service.test.ts › SEC-05` |
+| — | Le Ménage ne reçoit aucun montant (absence de la propriété, pas seulement masquée à l'écran) | réussi | `rooms.service.test.ts › CA-M2-5` |

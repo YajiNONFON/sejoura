@@ -1,4 +1,4 @@
-import { teamPageController, ROLE_LABELS } from "@/modules/auth";
+import { teamPageController, ROLE_LABELS, CATEGORY_LABELS, actionLabel, describeAudit } from "@/modules/auth";
 import { Shell } from "@/shared/ui/Shell";
 import { ActionForm } from "@/shared/ui/ActionForm";
 import { formatDateTime } from "@/shared/format";
@@ -46,13 +46,13 @@ export default async function TeamPage({ searchParams }: { searchParams: SP }) {
                     <td>
                       {m.status === "ACTIVE" && !m.isSelf && (
                         <div className="inline">
-                          <ActionForm action={changeRoleAction} submitLabel="Changer" buttonClass="b2" className="inline" successMessage="Rôle modifié.">
+                          <ActionForm action={changeRoleAction} submitLabel="Changer le rôle" buttonClass="b2" className="inline" successMessage="Rôle modifié.">
                             <input type="hidden" name="membershipId" value={m.id} />
                             <select name="role" defaultValue={m.role} aria-label={`Rôle de ${m.fullName}`}>
                               <option value="DIRECTOR">Directeur</option><option value="RECEPTION">Réception</option><option value="HOUSEKEEPING">Ménage</option>
                             </select>
                           </ActionForm>
-                          <ActionForm action={revokeMemberAction} submitLabel="Retirer" buttonClass="b2" className="inline">
+                          <ActionForm action={revokeMemberAction} submitLabel="Retirer de l'équipe" buttonClass="b2" className="inline">
                             <input type="hidden" name="membershipId" value={m.id} />
                           </ActionForm>
                         </div>
@@ -79,7 +79,7 @@ export default async function TeamPage({ searchParams }: { searchParams: SP }) {
         <div className="card">
           <h2 className="h">Journal de l'hôtel</h2>
           <form className="filters" method="get">
-            <label>Catégorie<select name="category" defaultValue={typeof sp.category === "string" ? sp.category : ""}><option value="">Toutes</option><option value="AUTH">Connexion</option><option value="SECURITY">Sécurité</option><option value="MEMBER">Équipe</option><option value="ADMIN">Administration</option></select></label>
+            <label>Catégorie<select name="category" defaultValue={typeof sp.category === "string" ? sp.category : ""}><option value="">Toutes</option><option value="AUTH">Connexion</option><option value="SECURITY">Sécurité</option><option value="MEMBER">Équipe</option><option value="ROOM">Chambres</option><option value="ADMIN">Administration</option></select></label>
             <label>Résultat<select name="outcome" defaultValue={typeof sp.outcome === "string" ? sp.outcome : ""}><option value="">Tous</option><option value="SUCCESS">Succès</option><option value="DENIED">Refusé</option><option value="FAILED">Échec</option></select></label>
             <label>Du<input type="date" name="from" defaultValue={typeof sp.from === "string" ? sp.from : ""} /></label>
             <label>Au<input type="date" name="to" defaultValue={typeof sp.to === "string" ? sp.to : ""} /></label>
@@ -87,7 +87,7 @@ export default async function TeamPage({ searchParams }: { searchParams: SP }) {
           </form>
           <div className="scroll">
             <table className="tab">
-              <thead><tr><th>Date</th><th>Utilisateur</th><th>Rôle</th><th>Action</th><th>Résultat</th><th>Motif</th></tr></thead>
+              <thead><tr><th>Date</th><th>Utilisateur</th><th>Rôle</th><th>Événement</th><th>Détail</th><th>Résultat</th></tr></thead>
               <tbody>
                 {audit.rows.length === 0 && <tr><td colSpan={6} className="mu">Aucun événement pour ces filtres.</td></tr>}
                 {audit.rows.map((r) => (
@@ -95,9 +95,9 @@ export default async function TeamPage({ searchParams }: { searchParams: SP }) {
                     <td>{formatDateTime(r.createdAt)}</td>
                     <td>{r.actorKind === "PLATFORM_ADMIN" ? "Administration Séjoura" : (r.actorUserId ? (names.get(r.actorUserId) ?? "Ancien membre") : "Visiteur anonyme")}</td>
                     <td>{r.actorRole ? (ROLE_LABELS[r.actorRole as keyof typeof ROLE_LABELS] ?? r.actorRole) : "—"}</td>
-                    <td>{r.action}</td>
+                    <td>{actionLabel(r.action)}<span className="mu" style={{ display: "block" }}>{CATEGORY_LABELS[r.category]}</span></td>
+                    <td>{[describeAudit(r), r.reason ? `Motif : ${r.reason}` : ""].filter(Boolean).join(" · ") || "—"}</td>
                     <td><span className={`tg ${OUTCOME[r.outcome]?.cls ?? "s"}`}>{OUTCOME[r.outcome]?.label ?? r.outcome}</span></td>
-                    <td>{r.reason ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>
